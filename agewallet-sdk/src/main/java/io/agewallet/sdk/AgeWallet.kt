@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.util.Log
-import androidx.browser.customtabs.CustomTabsIntent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -53,6 +52,9 @@ class AgeWallet internal constructor(
      * Used as the instance default the next time a verification flow starts (unless overridden per-call).
      */
     private var currentMetadata: String? = config.metadata
+
+    /** Opens the authorization page. */
+    private val browser = BrowserLauncher()
 
     /**
      * Check if the user is currently verified.
@@ -107,12 +109,7 @@ class AgeWallet internal constructor(
         // Build authorization URL
         val authUrl = buildAuthUrl(challenge, state, nonce, effectiveMetadata)
 
-        // Open Chrome Custom Tabs
-        val customTabsIntent = CustomTabsIntent.Builder()
-            .setShowTitle(true)
-            .build()
-
-        customTabsIntent.launchUrl(context, Uri.parse(authUrl))
+        browser.open(context, Uri.parse(authUrl))
     }
 
     private fun validateMetadata(value: String?) {
